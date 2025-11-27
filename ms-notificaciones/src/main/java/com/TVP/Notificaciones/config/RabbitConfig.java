@@ -1,4 +1,4 @@
-package com.TVP.Turismo.Config;
+package com.TVP.Notificaciones.config;
 
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
