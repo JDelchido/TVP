@@ -1,6 +1,6 @@
-package com.TVP.Turismo.Repository;
+package com.TVP.Notificaciones.repository;
 
-import com.TVP.Turismo.entity.EmailLog;
+import com.TVP.Notificaciones.entity.EmailLog;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
