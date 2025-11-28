@@ -1,0 +1,11 @@
+com\TVP\mscompras\controller\ComprasController.class
+com\TVP\mscompras\MsComprasApplication.class
+com\TVP\mscompras\entity\Paquete.class
+com\TVP\mscompras\repository\PaqueteRepository.class
+com\TVP\mscompras\service\CarritoService.class
+com\TVP\mscompras\entity\CarritoItem.class
+com\TVP\mscompras\repository\CarritoRepository.class
+com\TVP\mscompras\entity\Carrito$CarritoBuilder.class
+com\TVP\mscompras\entity\Paquete$PaqueteBuilder.class
+com\TVP\mscompras\entity\Carrito.class
+com\TVP\mscompras\entity\CarritoItem$CarritoItemBuilder.class
