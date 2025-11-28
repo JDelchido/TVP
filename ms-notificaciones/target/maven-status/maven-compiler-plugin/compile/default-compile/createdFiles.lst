@@ -1,0 +1,8 @@
+com\TVP\Notificaciones\config\RabbitConfig.class
+com\TVP\Notificaciones\NotificationApplication.class
+com\TVP\Notificaciones\service\EmailService.class
+com\TVP\Notificaciones\messaging\EmailConsumer.class
+com\TVP\Notificaciones\repository\EmailLogRepository.class
+com\TVP\Notificaciones\entity\EmailLog.class
+com\TVP\Notificaciones\entity\EmailLog$EmailLogBuilder.class
+com\TVP\Notificaciones\dto\EmailMessage.class

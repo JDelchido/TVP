@@ -1,0 +1,65 @@
+package com.TVP.Turismo.Controller;
+
+import com.TVP.Turismo.entity.*;
+import com.TVP.Turismo.enums.StatusTransaccion;
+import com.TVP.Turismo.Repository.*;
+import com.TVP.Turismo.Service.CarritoService;
+import com.TVP.Turismo.Service.CheckoutService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api")
+@RequiredArgsConstructor
+public class ApiController {
+
+    private final ClienteRepository clienteRepo;
+    private final PaqueteRepository paqueteRepo;
+    private final CarritoService carritoService;
+    private final CheckoutService checkoutService;
+    private final TransaccionRepository txRepo;
+
+    // ---- Clientes / Paquetes
+    @GetMapping("/clientes/{id}")
+    public ResponseEntity<Cliente> getCliente(@PathVariable Long id) {
+        return ResponseEntity.of(clienteRepo.findById(id));
+    }
+
+    @GetMapping("/paquetes")
+    public Page<Paquete> listPaquetes(@RequestParam(defaultValue = "0") int page,
+                                      @RequestParam(defaultValue = "10") int size) {
+        return paqueteRepo.findByActivoTrue(PageRequest.of(page, size, Sort.by("id").descending()));
+    }
+
+    // ---- Carrito
+    @PostMapping("/carritos/{clienteId}/items")
+    public Carrito addItem(@PathVariable Long clienteId,
+                           @RequestParam Long paqueteId,
+                           @RequestParam(defaultValue = "1") int cantidad) {
+        return carritoService.agregarItem(clienteId, paqueteId, cantidad);
+    }
+
+    @GetMapping("/carritos/{clienteId}/actual")
+    public ResponseEntity<Carrito> carritoActual(@PathVariable Long clienteId) {
+        return ResponseEntity.ok(carritoService.obtenerOCrearCarrito(clienteId));
+    }
+
+    // ---- Checkout / Transacciones
+    @PostMapping("/checkout/{carritoId}")
+    public Transaccion checkout(@PathVariable Long carritoId) {
+        return checkoutService.checkout(carritoId);
+    }
+
+    @GetMapping("/transacciones")
+    public Page<Transaccion> listTx(@RequestParam(required = false) Long clienteId,
+                                    @RequestParam(required = false) StatusTransaccion status,
+                                    @RequestParam(defaultValue = "0") int page,
+                                    @RequestParam(defaultValue = "10") int size) {
+        var pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        if (clienteId != null) return txRepo.findByClienteId(clienteId, pageable);
+        if (status != null) return txRepo.findByStatus(status, pageable);
+        return txRepo.findAll(pageable);
+    }
+}
