@@ -6,7 +6,9 @@ import com.TVP.Turismo.Repository.*;
 import com.TVP.Turismo.Service.CarritoService;
 import com.TVP.Turismo.Service.CheckoutService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,7 +32,9 @@ public class ApiController {
     @GetMapping("/paquetes")
     public Page<Paquete> listPaquetes(@RequestParam(defaultValue = "0") int page,
                                       @RequestParam(defaultValue = "10") int size) {
-        return paqueteRepo.findByActivoTrue(PageRequest.of(page, size, Sort.by("id").descending()));
+        return paqueteRepo.findByActivoTrue(
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
     }
 
     // ---- Carrito
@@ -47,8 +51,9 @@ public class ApiController {
     }
 
     // ---- Checkout / Transacciones
-    @PostMapping("/checkout/{carritoId}")
-    public Transaccion checkout(@PathVariable Long carritoId) {
+    // NOTA: este endpoint se renombra para no chocar con CheckoutController (/api/checkout/{carritoId})
+    @PostMapping("/checkout-simple/{carritoId}")
+    public Transaccion checkoutSimple(@PathVariable Long carritoId) {
         return checkoutService.checkout(carritoId);
     }
 

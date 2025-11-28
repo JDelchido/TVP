@@ -1,0 +1,5 @@
+com\TVP\enviadorDeCorreos\MsEnviadorDeCorreosApplication.class
+com\TVP\enviadorDeCorreos\service\EmailSenderService.class
+com\TVP\enviadorDeCorreos\dto\EmailNotification.class
+com\TVP\enviadorDeCorreos\messaging\EmailListener.class
+com\TVP\enviadorDeCorreos\config\RabbitConfig.class

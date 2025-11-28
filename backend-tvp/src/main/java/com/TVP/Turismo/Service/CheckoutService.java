@@ -1,10 +1,10 @@
 package com.TVP.Turismo.Service;
 
+import com.TVP.Turismo.DTO.EmailMessage;
 import com.TVP.Turismo.entity.*;
 import com.TVP.Turismo.enums.StatusTransaccion;
 import com.TVP.Turismo.Repository.CarritoRepository;
 import com.TVP.Turismo.Repository.TransaccionRepository;
-import com.TVP.Turismo.Service.CreditCardService;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -22,8 +22,8 @@ public class CheckoutService {
 
     private final CarritoRepository carritoRepo;
     private final TransaccionRepository txRepo;
-    private final CreditCardService cardService;   // <-- NUEVO: servicio de tarjeta
-    private final RabbitTemplate rabbitTemplate;   // opcional para notificaciones
+    private final CreditCardService cardService;   // servicio para manejo de tarjeta
+    private final RabbitTemplate rabbitTemplate;   // productor para notificaciones
 
     @Transactional
     public Transaccion checkout(Long carritoId) {
@@ -50,6 +50,8 @@ public class CheckoutService {
         boolean suficiente = false;
 
         try {
+            // si no hay fondos o la tarjeta está bloqueada,
+            // el servicio lanzará excepción
             cardService.charge(card.getId(), total);
             suficiente = true;
         } catch (Exception ex) {
@@ -59,8 +61,9 @@ public class CheckoutService {
         // ------------------------------
         // 3. Crear transacción según resultado
         // ------------------------------
-        StatusTransaccion estado = suficiente ?
-                StatusTransaccion.EXITOSA : StatusTransaccion.RECHAZADA;
+        StatusTransaccion estado = suficiente
+                ? StatusTransaccion.EXITOSA
+                : StatusTransaccion.RECHAZADA;
 
         var tx = Transaccion.builder()
                 .cliente(cliente)
@@ -92,22 +95,28 @@ public class CheckoutService {
         var saved = txRepo.save(tx);
 
         // ------------------------------
-        // 6. Notificación via RabbitMQ (opcional)
+        // 6. Notificación via RabbitMQ
         // ------------------------------
-        /*
         if (suficiente) {
-            rabbitTemplate.convertAndSend(
-                EXCHANGE,
-                ROUTING_EMAIL,
-                new EmailDTO(
-                    cliente.getEmail(),
-                    "Compra EXITOSA",
-                    "Tu compra ha sido procesada con éxito. Total: $" + total,
-                    "no-reply@tvp-turismo.co"
-                )
-            );
+            try {
+                EmailMessage msg = new EmailMessage(
+                        cliente.getEmail(),
+                        "Compra EXITOSA - TVP Turismo",
+                        "Hola " + cliente.getNombre()
+                                + ",\n\nTu compra ha sido procesada con éxito por un valor de: $"
+                                + total
+                                + ".\n\nGracias por comprar con TVP Turismo.",
+                        "no-reply@tvp-turismo.co"
+                );
+
+                // Se envía al exchange / routing configurados en RabbitConfig
+                rabbitTemplate.convertAndSend(EXCHANGE, ROUTING_EMAIL, msg);
+
+            } catch (Exception e) {
+                // No queremos tumbar la transacción si falla el envío de correo
+                System.err.println("[CheckoutService] Error enviando correo de confirmación: " + e.getMessage());
+            }
         }
-        */
 
         return saved;
     }

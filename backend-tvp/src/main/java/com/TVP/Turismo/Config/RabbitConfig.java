@@ -17,32 +17,39 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitConfig {
 
+    // --- Nombres de Exchange / Routing / Queue compartidos con ms-enviadorDeCorreos ---
     public static final String EXCHANGE = "tvp.events";
     public static final String ROUTING_EMAIL = "email.created";
     public static final String QUEUE_EMAIL = "tvp.email";
 
+    // --- Exchange tipo Topic ---
     @Bean
     public TopicExchange tvpExchange() {
         return new TopicExchange(EXCHANGE, true, false);
     }
 
+    // --- Cola durable para correos ---
     @Bean
     public Queue emailQueue() {
         return QueueBuilder.durable(QUEUE_EMAIL).build();
     }
 
+    // --- Binding: une cola con exchange usando la routing key ---
     @Bean
     public Binding emailBinding(Queue emailQueue, TopicExchange tvpExchange) {
-        return BindingBuilder.bind(emailQueue).to(tvpExchange).with(ROUTING_EMAIL);
+        return BindingBuilder
+                .bind(emailQueue)
+                .to(tvpExchange)
+                .with(ROUTING_EMAIL);
     }
 
-    // JSON converter
+    // --- JSON converter para producir/consumir mensajes como JSON ---
     @Bean
     public MessageConverter jsonMessageConverter() {
         return new Jackson2JsonMessageConverter();
     }
 
-    // Productor RabbitTemplate
+    // --- RabbitTemplate configurado con JSON ---
     @Bean
     public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory,
                                          MessageConverter jsonMessageConverter) {
